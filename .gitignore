@@ -1,0 +1,8 @@
+# Puzzle inputs are personal: Advent of Code asks not to publish them
+input/*
+!input/.gitkeep
+# Debug output
+output/*
+!output/.gitkeep
+# Compiled r-code
+*.r
