@@ -62,6 +62,9 @@ DEFINE VARIABLE iNumber     AS INTEGER NO-UNDO.
 DEFINE VARIABLE iIndex      AS INTEGER NO-UNDO.   
 DEFINE VARIABLE iMostCommon AS INTEGER NO-UNDO EXTENT 3.   
 
+/* Variables for Part Two */
+DEFINE VARIABLE iLeastCommon AS INTEGER NO-UNDO EXTENT 3.
+
 /* ********************  Preprocessor Definitions  ******************** */
 
 {AOC_session.i}
@@ -217,7 +220,7 @@ DO:
       SUBSTITUTE ("Solution: &1.", 
       iSolution) SKIP (1)
       SUBSTITUTE ("Found solution in &1 msecs.", ETIME)
-      VIEW-AS ALERT-BOX TITLE " 2026 - Day QX - Part One".
+      VIEW-AS ALERT-BOX TITLE " 2026 - Day 01 - Part One".
 END. /* Process Part One */
 
 IF lPart[2] THEN 
@@ -226,12 +229,29 @@ DO:
    IF lPart[1] THEN DO:
       /* Reset counters */
       iSolution = 0.
-      
-      FOR EACH ttLine:
-
-      END.
    END. /* Reset counters */
    
+   FOR EACH ttNumber
+   BY ttNumber.iCount:
+      ACCUM "" (COUNT).
+      
+      IF (ACCUM COUNT "") LE EXTENT (iLeastCommon) THEN DO:
+         ASSIGN 
+            iLeastCommon[(ACCUM COUNT "")] = ttNumber.iNumber
+         .
+      END.
+      ELSE DO:
+         LEAVE.
+      END.
+   END.
+   
+   DO iIndex = 1 TO EXTENT (iLeastCommon):
+      IF iIndex EQ 1 THEN 
+         iSolution = iLeastCommon[iIndex].
+      ELSE 
+         iSolution *= iLeastCommon[iIndex].
+   END.
+
    IF lvlOutput EQ TRUE THEN DO:
       FILE-INFO:FILE-NAME = "output".
    
@@ -240,10 +260,6 @@ DO:
                                 STRING (iDay, "99")).
       
       OUTPUT TO VALUE (cOutputFile).
-   END.
-      
-   FOR EACH ttLine:
-
    END.
 
    IF lvlOutput EQ TRUE THEN DO:
@@ -264,8 +280,8 @@ DO:
       SUBSTITUTE ("Solution: &1.", 
       iSolution) SKIP (1)
       SUBSTITUTE ("Found solution in &1 msecs.", ETIME)
-      VIEW-AS ALERT-BOX TITLE " 2026 - Day QX - Part Two".
-END. /* Process Part One */
+      VIEW-AS ALERT-BOX TITLE " 2026 - Day 01 - Part Two".
+END. /* Process Part Two */
 
 
 
